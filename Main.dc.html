@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>营养热量计算器</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&amp;family=Noto+Sans+SC:wght@400;500;700;900&amp;display=swap">
+<style>
+body{margin:0;background:#F3F0E8}
+a{color:#1F5C43}a:hover{color:#143D2C}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+button,input{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+button:focus-visible,input:focus-visible{outline:2px solid #1F5C43;outline-offset:2px}
+.nc-ghost:hover{background:#EDE9DF}
+.nc-step:hover{background:#EDE9DF}
+.nc-del:hover{background:#FBEAE8;color:#A3241B}
+.nc-chip:hover{border-color:#161816;background:#FFFFFF}
+.nc-field:hover{border-color:#8E887C}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #F3F0E8; color: #161816; font-family: 'Inter Tight', 'Noto Sans SC', system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 56px 24px 72px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 6px solid #161816">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: {{accent}}">NUTRITION · CALORIES · COST</p>
+<h1 style="margin: 0; font-size: 52px; line-height: 1.05; font-weight: 900; letter-spacing: -0.01em">一餐吃了多少？</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #57534B">按类别添加食物、填好分量，热量、三大营养素和花费会自动算好。</p>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; align-items: baseline; gap: 6px; padding: 10px 16px; border-radius: 999px; background: #161816; color: #F3F0E8">
+<span style="font-size: 22px; font-weight: 800">{{total.kcal}}</span>
+<span style="font-size: 13px; color: #BDB7AA">kcal</span>
+<span style="width: 1px; height: 16px; background: #4A4740; margin: 0 6px"></span>
+<span style="font-size: 15px; font-weight: 700">{{currency}} {{total.cost}}</span>
+</div>
+<button type="button" class="nc-ghost" onClick="{{reset}}" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #161816; background: transparent; color: #161816; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">清空列表</button>
+</div>
+</header>
+
+<section style="background: #FFFFFF; border: 1.5px solid #161816; border-radius: 6px; overflow: hidden">
+<div style="overflow-x: auto">
+<div style="min-width: 860px">
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) 216px minmax(0, 1.3fr) 44px; gap: 20px; padding: 12px 28px; border-bottom: 1px solid #161816; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #57534B">
+<div>食物</div>
+<div>热量密度 · 成分 · 单价</div>
+<div>分量</div>
+<div>小计</div>
+<div></div>
+</div>
+
+<sc-for list="{{groups}}" as="group" hint-placeholder-count="4">
+<div style="border-bottom: 1px solid #DCD7CC">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 28px 10px">
+<div style="display: flex; align-items: baseline; gap: 10px">
+<span style="font-size: 18px; font-weight: 900">{{group.title}}</span>
+<span style="font-size: 12px; font-weight: 600; color: #6E695F">{{group.rowCount}} 项</span>
+</div>
+<button type="button" class="nc-ghost" onClick="{{group.toggle}}" aria-expanded="{{group.openStr}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFC9BC; background: #FAF8F3; color: #161816; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{group.toggleLabel}}</button>
+</div>
+<sc-if value="{{group.open}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 0 28px 14px; padding: 16px; border-radius: 6px; background: #F6F3EC; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; font-weight: 600; color: #57534B">选择要加入「{{group.title}}」的食物</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{group.options}}" as="opt" hint-placeholder-count="4">
+<button type="button" class="nc-chip" onClick="{{opt.add}}" style="min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid #D6D0C3; background: #FDFCF9; color: #161816; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px"><span style="font-size: 16px; font-weight: 700; color: {{accent}}">+</span><span style="font-weight: 700">{{opt.name}}</span><span style="color: #6E695F">{{opt.note}}</span><span style="color: #6E695F">· {{opt.kcal}} kcal/{{opt.per}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{group.allAdded}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #6E695F">这一类的食物都已经添加了。</span>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{group.empty}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 28px 20px; font-size: 13px; color: #8A8478">还没有添加食物，点右侧「+ 添加」。</div>
+</sc-if>
+<sc-for list="{{group.items}}" as="item" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) 216px minmax(0, 1.3fr) 44px; gap: 20px; align-items: center; padding: 14px 28px; border-top: 1px solid #ECE8DF; box-shadow: inset 3px 0 0 {{item.bar}}">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 16px; font-weight: 700">{{item.name}}</span>
+<span style="font-size: 12px; color: #6E695F">{{item.note}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px">
+<span style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 20px; font-weight: 800">{{item.kcal}}</span><span style="font-size: 12px; font-weight: 500; color: #6E695F">kcal / {{item.per}}</span></span>
+<span style="font-size: 12px; color: #57534B">{{item.en}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #3A3732">
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #2B57C0"></span>Protein <b style="font-weight: 700">{{item.p}}g</b></span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #E2A230"></span>Carbs <b style="font-weight: 700">{{item.c}}g</b></span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #C2466E"></span>Fat <b style="font-weight: 700">{{item.f}}g</b></span>
+</div>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #6E695F">
+<span>单价 {{currency}}</span>
+<input class="nc-field" type="number" inputmode="decimal" min="0" step="0.1" value="{{item.price}}" onChange="{{item.onPrice}}" aria-label="{{item.name}} {{item.note}} 单价（{{currency}} / {{item.per}}）" style="width: 64px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 6px; border: 1px solid #DCD7CC; background: #FAF8F3; color: #161816; font: inherit; font-size: 13px; font-weight: 700; text-align: right">
+<span>/ {{item.per}}</span>
+</label>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="display: flex; align-items: center; height: 44px; border-radius: 10px; border: 1px solid #CFC9BC; background: #FFFFFF; overflow: hidden">
+<button type="button" class="nc-step" aria-label="减少 {{item.name}} {{item.note}}" onClick="{{item.dec}}" style="width: 44px; height: 44px; flex: none; border: 0; background: transparent; color: #161816; font: inherit; font-size: 20px; line-height: 1; cursor: pointer">−</button>
+<input type="number" inputmode="decimal" min="0" step="{{item.step}}" value="{{item.amount}}" onChange="{{item.onChange}}" aria-label="{{item.name}} {{item.note}} 分量（{{item.unit}}）" style="width: 64px; height: 44px; box-sizing: border-box; padding: 0 4px; border: 0; border-left: 1px solid #E4DFD4; border-right: 1px solid #E4DFD4; background: transparent; color: #161816; font: inherit; font-size: 16px; font-weight: 800; text-align: center">
+<button type="button" class="nc-step" aria-label="增加 {{item.name}} {{item.note}}" onClick="{{item.inc}}" style="width: 44px; height: 44px; flex: none; border: 0; background: transparent; color: #161816; font: inherit; font-size: 20px; line-height: 1; cursor: pointer">+</button>
+</div>
+<span style="font-size: 13px; font-weight: 600; color: #6E695F">{{item.unit}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<sc-if value="{{item.active}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 20px; font-weight: 800">{{item.tKcal}}</span><span style="font-size: 12px; font-weight: 500; color: #6E695F">kcal</span></span>
+<span style="font-size: 12px; color: #57534B">P {{item.tP}} · C {{item.tC}} · F {{item.tF}} g</span>
+<span style="font-size: 13px; font-weight: 700; color: #161816">{{currency}} {{item.tCost}}</span>
+</sc-if>
+<sc-if value="{{item.inactive}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 16px; color: #A39D90">—</span>
+</sc-if>
+</div>
+<button type="button" class="nc-del" onClick="{{item.remove}}" aria-label="删除 {{item.name}} {{item.note}}" style="width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent; color: #8A8478; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M6 7l1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-for>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) 216px minmax(0, 1.3fr) 44px; gap: 20px; align-items: center; padding: 22px 28px 24px; border-top: 5px solid #161816; background: #FAF8F3">
+<div style="font-size: 20px; font-weight: 900">合计</div>
+<div style="font-size: 13px; color: #57534B">已选 {{count}} 种食物</div>
+<div></div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<span style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 28px; font-weight: 800">{{total.kcal}}</span><span style="font-size: 13px; font-weight: 500; color: #6E695F">kcal</span></span>
+<span style="font-size: 12px; color: #57534B">P {{total.p}} · C {{total.c}} · F {{total.f}} g</span>
+<span style="font-size: 15px; font-weight: 800">{{currency}} {{total.cost}}</span>
+</div>
+<div></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0; background: #FFFFFF; border: 1.5px solid #161816; border-radius: 6px; overflow: hidden">
+<div style="padding: 28px; display: flex; flex-direction: column; gap: 20px; border-right: 1px solid #DCD7CC">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #57534B">总热量</span>
+<span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 76px; line-height: 1; font-weight: 800; letter-spacing: -0.03em">{{total.kcal}}</span><span style="font-size: 18px; font-weight: 600; color: #6E695F">kcal</span></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top: 18px; border-top: 1px solid #DCD7CC">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #57534B">总花费</span>
+<span style="font-size: 28px; font-weight: 800">{{currency}} {{total.cost}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #57534B">每 10g 蛋白质</span>
+<span style="font-size: 28px; font-weight: 800">{{currency}} {{costPer10p}}</span>
+</div>
+</div>
+</div>
+<div style="padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #57534B">三大营养素 · 供能占比</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<span style="font-size: 15px; font-weight: 700">蛋白质 Protein</span>
+<span style="font-size: 14px; color: #57534B"><b style="font-size: 20px; font-weight: 800; color: #161816">{{total.p}}</b> g · {{pct.p}}%</span>
+</div>
+<div style="height: 8px; border-radius: 4px; background: #EEEAE1; overflow: hidden"><div style="height: 8px; width: {{pct.p}}%; background: #2B57C0"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<span style="font-size: 15px; font-weight: 700">碳水 Carbs</span>
+<span style="font-size: 14px; color: #57534B"><b style="font-size: 20px; font-weight: 800; color: #161816">{{total.c}}</b> g · {{pct.c}}%</span>
+</div>
+<div style="height: 8px; border-radius: 4px; background: #EEEAE1; overflow: hidden"><div style="height: 8px; width: {{pct.c}}%; background: #E2A230"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<span style="font-size: 15px; font-weight: 700">脂肪 Fat</span>
+<span style="font-size: 14px; color: #57534B"><b style="font-size: 20px; font-weight: 800; color: #161816">{{total.f}}</b> g · {{pct.f}}%</span>
+</div>
+<div style="height: 8px; border-radius: 4px; background: #EEEAE1; overflow: hidden"><div style="height: 8px; width: {{pct.f}}%; background: #C2466E"></div></div>
+</div>
+<span style="font-size: 12px; color: #6E695F">供能按蛋白质、碳水 4 kcal/g，脂肪 9 kcal/g 计算。</span>
+</div>
+</section>
+
+<p style="margin: 0; font-size: 12px; line-height: 1.8; color: #6E695F">数据为常见参考值（参考 USDA FoodData Central 等），肉类、土豆、红薯为生重，米饭为熟重；鸡蛋按 1 个大号蛋（约 50g 可食部）计。不同品种、部位和烹饪用油会有出入，炒菜用油需另计（约 9 kcal/g）。单价为新加坡超市的粗略参考价，可直接改成你实际买到的价格；单价的计量单位与热量密度相同。</p>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F5C43","options":["#1F5C43","#2B57C0","#A3241B","#161816"]},"currency":{"editor":"enum","default":"S$","options":["S$","¥","$"]},"$preview":{"width":1280,"height":1500}}'>
+var FOODS = [
+  { id: 'egg', price: 0.3, g: '蛋奶', name: '鸡蛋', note: '整个，大号', en: 'Egg, whole (large)', per: '个', unit: '个', step: 1, kcal: 72, p: 6.3, c: 0.4, f: 4.8 },
+  { id: 'milk', price: 0.35, g: '蛋奶', name: '牛奶', note: '全脂', en: 'Whole milk', per: '100ml', unit: 'ml', step: 50, kcal: 63, p: 3.2, c: 4.8, f: 3.4 },
+  { id: 'skim', price: 0.33, g: '蛋奶', name: '牛奶', note: '脱脂', en: 'Skim milk', per: '100ml', unit: 'ml', step: 50, kcal: 35, p: 3.4, c: 5.0, f: 0.1 },
+  { id: 'beef', price: 3.5, g: '肉类水产', name: '牛肉', note: '瘦肉（里脊 / 牛腿）', en: 'Beef, lean', per: '100g', unit: 'g', step: 50, kcal: 125, p: 21.5, c: 0, f: 4.2 },
+  { id: 'beef80', price: 1.8, g: '肉类水产', name: '牛肉', note: '肥瘦牛肉末', en: 'Ground beef, 80% lean', per: '100g', unit: 'g', step: 50, kcal: 254, p: 17.2, c: 0, f: 20.0 },
+  { id: 'pork', price: 1.5, g: '肉类水产', name: '猪肉', note: '瘦肉（里脊）', en: 'Pork loin, lean', per: '100g', unit: 'g', step: 50, kcal: 143, p: 21.0, c: 0, f: 5.9 },
+  { id: 'porkbelly', price: 1.8, g: '肉类水产', name: '猪肉', note: '五花肉', en: 'Pork belly', per: '100g', unit: 'g', step: 50, kcal: 518, p: 9.3, c: 0, f: 53.0 },
+  { id: 'cbreast', price: 1.0, g: '肉类水产', name: '鸡胸肉', note: '去皮', en: 'Chicken breast, skinless', per: '100g', unit: 'g', step: 50, kcal: 120, p: 22.5, c: 0, f: 2.6 },
+  { id: 'cbreastskin', price: 0.9, g: '肉类水产', name: '鸡胸肉', note: '带皮', en: 'Chicken breast, with skin', per: '100g', unit: 'g', step: 50, kcal: 172, p: 20.9, c: 0, f: 9.3 },
+  { id: 'cthigh', price: 1.0, g: '肉类水产', name: '鸡腿肉', note: '去皮', en: 'Chicken thigh, skinless', per: '100g', unit: 'g', step: 50, kcal: 121, p: 19.7, c: 0, f: 4.1 },
+  { id: 'cthighskin', price: 0.8, g: '肉类水产', name: '鸡腿肉', note: '带皮', en: 'Chicken thigh, with skin', per: '100g', unit: 'g', step: 50, kcal: 221, p: 16.5, c: 0, f: 16.6 },
+  { id: 'salmon', price: 4.0, g: '肉类水产', name: '三文鱼', note: '养殖', en: 'Atlantic salmon, farmed', per: '100g', unit: 'g', step: 50, kcal: 208, p: 20.4, c: 0, f: 13.4 },
+  { id: 'toast', price: 0.42, g: '主食', name: '吐司面包', note: '白吐司，1 片约 30g', en: 'White bread', per: '100g', unit: 'g', step: 30, kcal: 265, p: 9.0, c: 49.0, f: 3.2 },
+  { id: 'wwtoast', price: 0.55, g: '主食', name: '吐司面包', note: '全麦', en: 'Whole wheat bread', per: '100g', unit: 'g', step: 30, kcal: 252, p: 12.4, c: 42.7, f: 3.5 },
+  { id: 'rice', price: 0.15, g: '主食', name: '米饭', note: '熟重', en: 'White rice, cooked', per: '100g', unit: 'g', step: 50, kcal: 130, p: 2.7, c: 28.2, f: 0.3 },
+  { id: 'potato', price: 0.35, g: '主食', name: '土豆', note: '生重', en: 'Potato', per: '100g', unit: 'g', step: 50, kcal: 77, p: 2.0, c: 17.5, f: 0.1 },
+  { id: 'sweetpotato', price: 0.4, g: '主食', name: '红薯', note: '生重', en: 'Sweet potato', per: '100g', unit: 'g', step: 50, kcal: 86, p: 1.6, c: 20.1, f: 0.1 },
+  { id: 'oats', price: 0.9, g: '主食', name: '燕麦片', note: '干重', en: 'Rolled oats', per: '100g', unit: 'g', step: 10, kcal: 379, p: 13.2, c: 67.7, f: 6.5 },
+  { id: 'broccoli', price: 0.8, g: '蔬果', name: '西兰花', note: '生重', en: 'Broccoli', per: '100g', unit: 'g', step: 50, kcal: 34, p: 2.8, c: 6.6, f: 0.4 },
+  { id: 'banana', price: 0.35, g: '蔬果', name: '香蕉', note: '去皮，1 根约 120g', en: 'Banana', per: '100g', unit: 'g', step: 50, kcal: 89, p: 1.1, c: 22.8, f: 0.3 }
+];
+var GROUP_ORDER = ['蛋奶', '肉类水产', '主食', '蔬果'];
+var BY_ID = {};
+FOODS.forEach(function (x) { BY_ID[x.id] = x; });
+var START = [{ id: 'egg', amount: '2' }, { id: 'milk', amount: '250' }, { id: 'toast', amount: '60' }];
+
+function r1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+function num(s) { var n = parseFloat(s); return isNaN(n) || n < 0 ? 0 : n; }
+function defaultAmount(x) { return x.unit === '个' ? '1' : (x.id === 'toast' || x.id === 'wwtoast' ? '30' : (x.id === 'oats' ? '40' : '100')); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { rows: START.slice(), open: {}, prices: {} };
+  }
+  setAmount(id, v) {
+    this.setState({ rows: this.state.rows.map(function (r) { return r.id === id ? { id: r.id, amount: v } : r; }) });
+  }
+  setPrice(id, v) {
+    var o = Object.assign({}, this.state.prices);
+    o[id] = v;
+    this.setState({ prices: o });
+  }
+  addFood(id) {
+    if (this.state.rows.some(function (r) { return r.id === id; })) return;
+    this.setState({ rows: this.state.rows.concat([{ id: id, amount: defaultAmount(BY_ID[id]) }]) });
+  }
+  removeFood(id) {
+    this.setState({ rows: this.state.rows.filter(function (r) { return r.id !== id; }) });
+  }
+  toggleGroup(title) {
+    var o = Object.assign({}, this.state.open);
+    o[title] = !o[title];
+    this.setState({ open: o });
+  }
+  renderVals() {
+    var self = this;
+    var accent = this.props.accent ?? '#1F5C43';
+    var rows = this.state.rows;
+    var tot = { kcal: 0, p: 0, c: 0, f: 0, cost: 0 };
+    var prices = this.state.prices;
+    var count = 0;
+    var groups = GROUP_ORDER.map(function (title) {
+      var items = rows.filter(function (r) { return BY_ID[r.id] && BY_ID[r.id].g === title; }).map(function (r) {
+        var x = BY_ID[r.id];
+        var raw = r.amount == null ? '' : r.amount;
+        var a = num(raw);
+        var factor = x.unit === '个' ? a : a / 100;
+        var k = x.kcal * factor, p = x.p * factor, c = x.c * factor, f = x.f * factor;
+        var priceRaw = prices[x.id] == null ? String(x.price) : prices[x.id];
+        var cost = num(priceRaw) * factor;
+        var active = a > 0;
+        if (active) { count += 1; tot.kcal += k; tot.p += p; tot.c += c; tot.f += f; tot.cost += cost; }
+        return {
+          name: x.name, note: x.note, en: x.en, per: x.per, unit: x.unit, step: x.step,
+          kcal: x.kcal, p: r1(x.p), c: r1(x.c), f: r1(x.f),
+          amount: raw,
+          active: active, inactive: !active,
+          rowBg: active ? '#F0F6F2' : 'transparent',
+          bar: active ? accent : 'transparent',
+          tKcal: Math.round(k), tP: r1(p), tC: r1(c), tF: r1(f), tCost: cost.toFixed(2),
+          price: priceRaw,
+          onPrice: function (e) { self.setPrice(x.id, e.target.value); },
+          onChange: function (e) { self.setAmount(x.id, e.target.value); },
+          inc: function () { self.setAmount(x.id, String(Math.round((a + x.step) * 10) / 10)); },
+          dec: function () { var n = Math.max(0, Math.round((a - x.step) * 10) / 10); self.setAmount(x.id, n === 0 ? '' : String(n)); },
+          remove: function () { self.removeFood(x.id); }
+        };
+      });
+      var added = {};
+      rows.forEach(function (r) { added[r.id] = true; });
+      var options = FOODS.filter(function (x) { return x.g === title && !added[x.id]; }).map(function (x) {
+        return { name: x.name, note: x.note, kcal: x.kcal, per: x.per, add: function () { self.addFood(x.id); } };
+      });
+      var open = !!self.state.open[title];
+      return {
+        title: title, items: items, rowCount: items.length,
+        empty: items.length === 0 && !open,
+        open: open, openStr: open ? 'true' : 'false',
+        toggleLabel: open ? '收起' : '+ 添加',
+        toggle: function () { self.toggleGroup(title); },
+        options: options, allAdded: options.length === 0
+      };
+    });
+    var pk = tot.p * 4, ck = tot.c * 4, fk = tot.f * 9;
+    var sum = pk + ck + fk;
+    var pp = sum > 0 ? Math.round(pk / sum * 100) : 0;
+    var pf = sum > 0 ? Math.round(fk / sum * 100) : 0;
+    var pc = sum > 0 ? 100 - pp - pf : 0;
+    return {
+      accent: accent,
+      groups: groups,
+      count: count,
+      total: { kcal: Math.round(tot.kcal), p: r1(tot.p), c: r1(tot.c), f: r1(tot.f), cost: tot.cost.toFixed(2) },
+      currency: this.props.currency ?? 'S$',
+      costPer10p: tot.p > 0 ? (tot.cost / tot.p * 10).toFixed(2) : '—',
+      pct: { p: pp, c: pc, f: pf },
+      reset: function () { self.setState({ rows: [], open: {} }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

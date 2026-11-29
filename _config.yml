@@ -32,6 +32,7 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
+  - "works/*/**"  # works 下每个子目录都是独立的静态小工具，原样输出
 
 # Writing
 new_post_name: :year-:month-:day-:title.md # File name of new posts

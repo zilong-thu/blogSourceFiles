@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>营养热量计算器 · Works</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+  :root {
+    --accent: #1F5C43; --ink: #161816; --paper: #F3F0E8;
+    --muted: #6E695F; --muted2: #57534B; --line: #DCD7CC;
+    --p: #2B57C0; --c: #E2A230; --f: #C2466E; --fb: #3E8E5A;
+  }
+  body { margin: 0; background: var(--paper); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: #143D2C; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  button, input { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .page { min-height: 100vh; box-sizing: border-box; color: var(--ink); font-family: 'Inter Tight', 'Noto Sans SC', system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 56px 24px 72px; }
+  .inner { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted2); }
+  .unit-s { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .big { font-size: 20px; font-weight: 800; }
+  .kv { display: flex; align-items: baseline; gap: 4px; }
+
+  /* header */
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 6px solid var(--ink); }
+  .head-text { display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .18em; color: var(--accent); }
+  .eyebrow a { margin-right: 10px; }
+  h1 { margin: 0; font-size: 52px; line-height: 1.05; font-weight: 900; letter-spacing: -.01em; }
+  .lede { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted2); }
+  .head-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .btn-outline { height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-outline:hover, .btn-ghost:hover, .step:hover { background: #EDE9DF; }
+
+  /* table */
+  .box { background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) 200px minmax(0, 1.15fr) 44px; gap: 16px; align-items: center; padding: 14px 28px; }
+  .thead { padding: 12px 28px; border-bottom: 1px solid var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted2); }
+  .group { border-bottom: 1px solid var(--line); }
+  .group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 28px 10px; }
+  .group-head .t { font-size: 18px; font-weight: 900; margin-right: 10px; }
+  .group-head .n { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .btn-ghost { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFC9BC; background: #FAF8F3; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .picker { margin: 0 28px 14px; padding: 16px; border-radius: 6px; background: #F6F3EC; display: flex; flex-direction: column; gap: 12px; font-size: 12px; font-weight: 600; color: var(--muted2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid #D6D0C3; background: #FDFCF9; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .chip:hover { border-color: var(--ink); background: #fff; }
+  /* 可编辑的食物 chip：外层是容器，里面「加入」和「编辑」是两个按钮 */
+  .chip.wrap { padding: 0 6px 0 0; gap: 0; cursor: default; }
+  .chip.wrap .add { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 4px 6px 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .chip .plus { font-size: 16px; font-weight: 700; color: var(--accent); }
+  .chip b { font-weight: 700; }
+  .chip .m { color: var(--muted); font-weight: 400; }
+  .empty { padding: 0 28px 20px; font-size: 13px; color: #8A8478; }
+  .row { border-top: 1px solid #ECE8DF; }
+  .row.on { box-shadow: inset 3px 0 0 var(--accent); }
+  .name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .name b { font-size: 16px; font-weight: 700; }
+  .name > span:not(.title), .note { font-size: 12px; color: var(--muted); }
+  .info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .info .top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; }
+  .info .en { font-size: 12px; color: var(--muted2); }
+  .macros { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #3A3732; }
+  .macros span { display: flex; align-items: center; gap: 5px; }
+  .macros i { width: 8px; height: 8px; border-radius: 2px; }
+  .price { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .field { width: 64px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); background: #FAF8F3; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; text-align: right; }
+  .field:hover { border-color: #8E887C; }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .stepper { display: flex; align-items: center; height: 44px; border-radius: 10px; border: 1px solid #CFC9BC; background: #fff; overflow: hidden; }
+  .step { width: 44px; height: 44px; flex: none; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+  .stepper input { width: 64px; height: 44px; box-sizing: border-box; padding: 0 4px; border: 0; border-left: 1px solid #E4DFD4; border-right: 1px solid #E4DFD4; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; text-align: center; }
+  .qty .u { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .sub { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .sub .pcf { font-size: 12px; color: var(--muted2); }
+  .sub .cost { font-size: 13px; font-weight: 700; }
+  .sub .dash { font-size: 16px; color: #A39D90; }
+  .del { width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent; color: #8A8478; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .del:hover { background: #FBEAE8; color: #A3241B; }
+  .total { padding: 22px 28px 24px; border-top: 5px solid var(--ink); background: #FAF8F3; }
+  .total .t { font-size: 20px; font-weight: 900; }
+  .total .k { font-size: 28px; font-weight: 800; }
+  .total .cost { font-size: 15px; font-weight: 800; }
+
+  /* layout */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  .main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  /* 右栏撑满整行高度，卡片在其中吸顶；卡片不超过一屏，超出时卡片内部滚动 */
+  .side { align-self: stretch; }
+  .side .summary { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; }
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: 1fr; }
+    .side .summary { position: static; max-height: none; }
+  }
+
+  /* summary */
+  .summary > div { padding: 22px 28px; display: flex; flex-direction: column; }
+  .s-left { gap: 16px; border-bottom: 1px solid var(--line); }
+  .hero { font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+  .hero-u { font-size: 18px; font-weight: 600; color: var(--muted); }
+  .s-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .s-pair > div { display: flex; flex-direction: column; gap: 4px; }
+  .s-pair b { font-size: 28px; font-weight: 800; }
+  .s-right { gap: 14px; }
+  .macro { display: flex; flex-direction: column; gap: 6px; }
+  .macro .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .macro .nm { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .macro .nm i { width: 10px; height: 10px; border-radius: 3px; }
+  .macro .vl { font-size: 14px; color: var(--muted2); white-space: nowrap; }
+  .macro .vl b { font-size: 22px; font-weight: 800; color: var(--ink); }
+  .macro .ft { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted2); }
+  .macro .ft b { font-weight: 700; }
+  .macro .ft .over { color: #A3241B; }
+  .macro .ft .ok { color: var(--accent); }
+
+  /* 本餐 vs 目标 */
+  .goal-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 16px 28px !important; flex-direction: row !important; background: var(--ink); color: var(--paper); }
+  .goal-bar b { display: block; font-size: 15px; font-weight: 800; }
+  .goal-bar span { font-size: 12px; color: #BDB7AA; }
+  .btn-goal { flex: none; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid #4A4740; background: transparent; color: var(--paper); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn-goal:hover { background: #2A2C29; border-color: #8E887C; }
+  .kcal-goal { font-size: 13px; color: var(--muted2); }
+  .kcal-goal b { font-weight: 700; }
+  .track { height: 8px; border-radius: 4px; background: #EEEAE1; overflow: hidden; }
+  .track div { height: 8px; }
+  .macro.fiber { padding-top: 14px; border-top: 1px dashed var(--line); }
+  .m-x { width: 36px; height: 36px; margin: -6px -8px 0 0; border: 0; border-radius: 999px; background: none; color: var(--muted2); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .m-x:hover { background: #EDE9DF; color: var(--ink); }
+  .m-sub { margin: -14px 0 0; font-size: 14px; color: var(--muted); }
+  .m-preview { margin: 0; padding: 16px 18px; border-radius: 6px; background: #F6F3EC; font-size: 14px; color: #3A3732; }
+  .m-preview b { font-weight: 800; color: var(--ink); }
+  /* 自定义食材 */
+  .chip-new { border: 1.5px dashed var(--accent); background: transparent; color: var(--accent); font-weight: 700; }
+  .chip-new:hover { border-color: var(--accent); background: #EEF4F0; }
+  /* hover 出现的编辑铅笔 */
+  .pen { flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px; background: none; color: #8A8478; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; }
+  .pen:hover { background: #EDE9DF; color: var(--ink); }
+  .pen:focus-visible, .row:hover .pen, .chip.wrap:hover .pen, .chip.wrap:focus-within .pen { opacity: 1; }
+  @media (hover: none) { .pen { opacity: 1; } }
+  .name .title { display: flex; align-items: center; gap: 6px; }
+  .name .title .pen { margin: -6px 0; }
+
+  dialog.modal { width: min(820px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-sizing: border-box; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; box-shadow: 0 20px 60px rgba(22, 24, 22, .25); }
+  dialog.modal::backdrop { background: rgba(22, 24, 22, .45); }
+  .modal form { padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 22px; }
+  .m-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .m-head h2 { margin: 0; font-size: 20px; font-weight: 900; }
+  .m-head span { font-size: 12px; color: var(--muted); }
+  .m-row { display: grid; gap: 14px; }
+  .m-row.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .m-row.c6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .f { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .f > span { font-size: 13px; font-weight: 700; color: var(--muted2); white-space: nowrap; }
+  .f input { height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; border-radius: 6px; border: 1px solid #CFC9BC; background: #fff; color: var(--ink); font: inherit; font-size: 15px; }
+  .f input[type=number] { font-weight: 700; }
+  .f input:hover { border-color: #8E887C; }
+  .f input::placeholder { color: #A39D90; }
+  .f input.bad { border-color: #A3241B; background: #FBEAE8; }
+  .seg { display: flex; flex-wrap: wrap; gap: 10px; }
+  .seg button { height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #CFC9BC; background: #fff; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .seg button:hover { border-color: var(--ink); }
+  .seg button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .m-hint { margin: 0; font-size: 13px; color: var(--muted2); }
+  .m-err { margin: 0; font-size: 13px; color: #A3241B; }
+  .m-foot { display: flex; align-items: center; gap: 12px; }
+  .m-foot .sp { flex: 1; }
+  .btn-solid { height: 44px; padding: 0 22px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-solid:hover { background: #2E302D; }
+  .btn-danger { height: 44px; padding: 0 4px; border: 0; background: none; color: #A3241B; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-danger:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    .modal form { padding: 22px 20px 24px; }
+    .m-row.c3 { grid-template-columns: 1fr; }
+    .m-row.c6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #goalForm .m-row.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .fine { margin: 0; font-size: 12px; line-height: 1.8; color: var(--muted); }
+  @media (max-width: 640px) { h1 { font-size: 40px; } .hero { font-size: 60px; } }
+</style>
+</head>
+<body>
+<div class="page"><div class="inner">
+
+<header>
+  <div class="head-text">
+    <p class="eyebrow">NUTRITION · CALORIES · COST</p>
+    <h1>一餐吃了多少？</h1>
+    <p class="lede">按类别添加食物、填好分量，热量、三大营养素和花费会自动算好。</p>
+  </div>
+  <div class="head-right">
+    <button type="button" class="btn-outline" data-act="reset">清空列表</button>
+  </div>
+</header>
+
+<div class="layout">
+<div class="main">
+<section class="box">
+  <div style="overflow-x:auto"><div style="min-width:760px">
+    <div class="grid thead"><div>食物</div><div>热量密度 · 成分 · 单价</div><div>分量</div><div>小计</div><div></div></div>
+    <div id="groups"></div>
+    <div class="grid total">
+      <div class="t">合计</div>
+      <div class="note" style="font-size:13px;color:var(--muted2)">已选 <span data-v="count"></span> 种食物</div>
+      <div></div>
+      <div class="sub">
+        <span class="kv"><span class="k" data-v="kcal"></span><span class="unit-s" style="font-size:13px">kcal</span></span>
+        <span class="pcf">P <span data-v="p"></span> · C <span data-v="c"></span> · F <span data-v="f"></span> · 纤维 <span data-v="fb"></span> g</span>
+        <span class="cost" data-v="costC"></span>
+      </div>
+      <div></div>
+    </div>
+  </div></div>
+</section>
+<p class="fine">数据为常见参考值（参考 USDA FoodData Central 等），肉类、土豆、红薯为生重，米饭为熟重；鸡蛋按 1 个大号蛋（约 50g 可食部）计。不同品种、部位和烹饪用油会有出入，炒菜用油需另计（约 9 kcal/g）。单价为新加坡超市的粗略参考价，可直接改成你实际买到的价格；单价的计量单位与热量密度相同。食材和单价的改动会保存在本浏览器里。</p>
+</div>
+
+<aside class="side">
+<section class="box summary">
+  <div class="goal-bar">
+    <div><b>本餐 vs 目标</b><span>每餐目标 = 每日目标 ÷ <span data-v="meals"></span> 餐</span></div>
+    <button type="button" class="btn-goal" data-act="goal"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>设置目标</button>
+  </div>
+  <div class="s-left">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span class="label">总热量</span>
+      <span class="kv" style="gap:8px"><span class="hero" data-v="kcal"></span><span class="hero-u">kcal</span></span>
+      <span class="kcal-goal" id="kcalGoal"></span>
+    </div>
+    <div class="s-pair">
+      <div><span class="label">总花费</span><b data-v="costC"></b></div>
+      <div><span class="label">每 10g 蛋白质</span><b data-v="per10p"></b></div>
+    </div>
+  </div>
+  <div class="s-right">
+    <span class="label">营养素 · 本餐目标</span>
+    <div id="macros" style="display:flex;flex-direction:column;gap:14px"></div>
+    <span class="note">供能按蛋白质、碳水 4 kcal/g，脂肪 9 kcal/g 计算；碳水为总碳水，已包含膳食纤维。</span>
+  </div>
+</section>
+
+</aside>
+</div>
+
+</div></div>
+
+<dialog class="modal" id="foodModal" aria-labelledby="mTitle">
+  <form method="dialog" id="foodForm" novalidate>
+    <div class="m-head"><h2 id="mTitle"></h2><span>* 为必填</span></div>
+    <div class="m-row c3">
+      <label class="f"><span>名称 *</span><input name="name" maxlength="20" placeholder="例如：鸭胸肉" autocomplete="off"></label>
+      <label class="f"><span>备注</span><input name="note" maxlength="30" placeholder="例如：去皮、熟重" autocomplete="off"></label>
+      <label class="f"><span>英文名</span><input name="en" maxlength="40" placeholder="例如：Duck breast" autocomplete="off"></label>
+    </div>
+    <div class="f">
+      <span>计量方式</span>
+      <div class="seg" id="mPer" role="group" aria-label="计量方式">
+        <button type="button" data-per="100g" aria-pressed="true">每 100g</button>
+        <button type="button" data-per="个" aria-pressed="false">每个</button>
+        <button type="button" data-per="100ml" aria-pressed="false">每 100ml</button>
+      </div>
+    </div>
+    <div class="m-row c6">
+      <label class="f"><span>热量 kcal *</span><input name="kcal" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>蛋白质 g</span><input name="p" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>碳水 g</span><input name="c" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>脂肪 g</span><input name="f" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>膳食纤维 g</span><input name="fb" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>单价 S$</span><input name="price" type="number" inputmode="decimal" min="0" step="any"></label>
+    </div>
+    <p class="m-hint">以上数值都按「<span id="mPerText">每 100g</span>」填写。</p>
+    <p class="m-err" id="mErr" hidden></p>
+    <div class="m-foot">
+      <button type="button" class="btn-danger" id="mDelete" hidden>删除这个食材</button>
+      <button type="button" class="btn-danger" id="mRestore" hidden>恢复默认数据</button>
+      <span class="sp"></span>
+      <button type="button" class="btn-outline" id="mCancel">取消</button>
+      <button type="submit" class="btn-solid" id="mSubmit">保存并加入列表</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="goalModal" aria-labelledby="gTitle">
+  <form method="dialog" id="goalForm" novalidate>
+    <div class="m-head"><h2 id="gTitle" style="font-size:26px">每日目标</h2>
+      <button type="button" class="m-x" id="gClose" aria-label="关闭"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <p class="m-sub">填每天的总目标，页面会按每天吃几餐换算成每餐目标。</p>
+    <div class="m-row c3">
+      <label class="f"><span>热量 kcal</span><input name="kcal" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>蛋白质 g</span><input name="p" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>碳水 g</span><input name="c" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>脂肪 g</span><input name="f" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="f"><span>膳食纤维 g</span><input name="fb" type="number" inputmode="decimal" min="0" step="any"></label>
+    </div>
+    <div class="f">
+      <span>每天吃几餐</span>
+      <div class="seg" id="gMeals" role="group" aria-label="每天吃几餐">
+        <button type="button" data-n="1">1 餐</button><button type="button" data-n="2">2 餐</button><button type="button" data-n="3">3 餐</button><button type="button" data-n="4">4 餐</button>
+      </div>
+    </div>
+    <p class="m-preview" id="gPreview"></p>
+    <div class="m-foot">
+      <span class="sp"></span>
+      <button type="button" class="btn-outline" id="gCancel">取消</button>
+      <button type="submit" class="btn-solid">保存目标</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="./data.js"></script>
+<script>
+(function () {
+  var CURRENCY = 'S$';
+  var LS_KEY = 'works-diet-v2';
+  var GROUPS = window.DIET_GROUPS;
+  var PER = {   // 计量方式 → 分量单位、步长、默认分量
+    '100g':  { unit: 'g',  step: 50, def: 100, label: '每 100g' },
+    '个':    { unit: '个', step: 1,  def: 1,   label: '每个' },
+    '100ml': { unit: 'ml', step: 50, def: 100, label: '每 100ml' }
+  };
+
+  var S = load();
+  var FOODS, BY_ID;
+  function indexFoods() {
+    FOODS = window.DIET_FOODS.map(function (x) {
+      return S.edits[x.id] ? Object.assign({}, x, S.edits[x.id], { edited: true }) : x;
+    }).concat(S.custom);
+    BY_ID = {};
+    FOODS.forEach(function (x) { BY_ID[x.id] = x; });
+  }
+  indexFoods();
+
+  function load() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) {}
+    if (!s || !s.rows) s = { rows: window.DIET_START.slice() };
+    return { rows: s.rows, prices: s.prices || {}, custom: s.custom || [], edits: s.edits || {}, target: Object.assign({}, window.DIET_TARGET, s.target), open: {} };
+  }
+  function save() { localStorage.setItem(LS_KEY, JSON.stringify({ rows: S.rows, prices: S.prices, custom: S.custom, edits: S.edits, target: S.target })); }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function r1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  function num(s) { var n = parseFloat(s); return isNaN(n) || n < 0 ? 0 : n; }
+  function factor(x, a) { return x.per === x.unit ? a : a / 100; }
+  function priceOf(x) { return S.prices[x.id] == null ? String(x.price) : S.prices[x.id]; }
+  function money(n) { return CURRENCY + ' ' + n.toFixed(2); }
+
+  var PEN = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+  function penBtn(x) { return '<button type="button" class="pen" data-act="editFood" data-id="' + x.id + '" aria-label="编辑 ' + esc(x.name + ' ' + x.note) + '" title="编辑食材">' + PEN + '</button>'; }
+  var TRASH = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M6 7l1 13h10l1-13"></path><path d="M9 7V4h6v3"></path></svg>';
+
+  function render() {
+    var tot = { kcal: 0, p: 0, c: 0, f: 0, fb: 0, cost: 0 }, count = 0;
+    var added = {};
+    S.rows.forEach(function (r) { added[r.id] = true; });
+
+    var html = GROUPS.map(function (title) {
+      var rows = S.rows.filter(function (r) { return BY_ID[r.id] && BY_ID[r.id].g === title; });
+      var open = !!S.open[title];
+      var label = esc(title);
+      var h = '<div class="group"><div class="group-head"><div><span class="t">' + label + '</span><span class="n">' + rows.length + ' 项</span></div>' +
+        '<button type="button" class="btn-ghost" data-act="toggle" data-g="' + label + '" aria-expanded="' + open + '">' + (open ? '收起' : '+ 添加') + '</button></div>';
+
+      if (open) {
+        var opts = FOODS.filter(function (x) { return x.g === title && !added[x.id]; });
+        h += '<div class="picker"><span>选择要加入「' + label + '」的食物</span><div class="chips">' +
+          opts.map(function (x) {
+            return '<span class="chip wrap"><button type="button" class="add" data-act="add" data-id="' + x.id + '"><span class="plus">+</span><b>' + esc(x.name) + '</b><span class="m">' + esc(x.note) + '</span><span class="m">· ' + x.kcal + ' kcal/' + esc(x.per) + '</span></button>' + penBtn(x) + '</span>';
+          }).join('') +
+          '<button type="button" class="chip chip-new" data-act="newFood" data-g="' + label + '"><span style="font-size:16px">+</span>自定义食材</button></div>' +
+          (opts.length ? '' : '<span style="font-size:13px;font-weight:400;color:var(--muted)">这一类的食物都已经添加了。</span>') + '</div>';
+      } else if (!rows.length) {
+        h += '<div class="empty">还没有添加食物，点右侧「+ 添加」。</div>';
+      }
+
+      rows.forEach(function (r) {
+        var x = BY_ID[r.id], raw = r.amount == null ? '' : r.amount, a = num(raw), k = factor(x, a);
+        var price = priceOf(x), cost = num(price) * k, active = a > 0;
+        var t = { kcal: x.kcal * k, p: x.p * k, c: x.c * k, f: x.f * k, fb: num(x.fb) * k };
+        if (active) { count++; tot.kcal += t.kcal; tot.p += t.p; tot.c += t.c; tot.f += t.f; tot.fb += t.fb; tot.cost += cost; }
+        var who = esc(x.name + ' ' + x.note);
+        h += '<div class="grid row' + (active ? ' on' : '') + '">' +
+          '<div class="name"><span class="title"><b>' + esc(x.name) + '</b>' + penBtn(x) + '</span><span>' + esc(x.note) + '</span></div>' +
+          '<div class="info"><div class="top"><span class="kv"><span class="big">' + x.kcal + '</span><span class="unit-s">kcal / ' + esc(x.per) + '</span></span><span class="en">' + esc(x.en) + '</span></div>' +
+            '<div class="macros"><span><i style="background:var(--p)"></i>Protein <b>' + r1(x.p) + 'g</b></span><span><i style="background:var(--c)"></i>Carbs <b>' + r1(x.c) + 'g</b></span><span><i style="background:var(--f)"></i>Fat <b>' + r1(x.f) + 'g</b></span><span><i style="background:var(--fb)"></i>Fiber <b>' + r1(num(x.fb)) + 'g</b></span></div>' +
+            '<label class="price"><span>单价 ' + CURRENCY + '</span><input class="field" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(price) + '" data-price="' + x.id + '" aria-label="' + who + ' 单价（' + CURRENCY + ' / ' + esc(x.per) + '）"><span>/ ' + esc(x.per) + '</span></label></div>' +
+          '<div class="qty"><div class="stepper">' +
+            '<button type="button" class="step" data-act="dec" data-id="' + x.id + '" aria-label="减少 ' + who + '">−</button>' +
+            '<input type="number" inputmode="decimal" min="0" step="' + x.step + '" value="' + esc(raw) + '" data-amount="' + x.id + '" aria-label="' + who + ' 分量（' + esc(x.unit) + '）">' +
+            '<button type="button" class="step" data-act="inc" data-id="' + x.id + '" aria-label="增加 ' + who + '">+</button>' +
+          '</div><span class="u">' + esc(x.unit) + '</span></div>' +
+          '<div class="sub">' + (active
+            ? '<span class="kv"><span class="big">' + Math.round(t.kcal) + '</span><span class="unit-s">kcal</span></span><span class="pcf">P ' + r1(t.p) + ' · C ' + r1(t.c) + ' · F ' + r1(t.f) + ' · 纤维 ' + r1(t.fb) + ' g</span><span class="cost">' + money(cost) + '</span>'
+            : '<span class="dash">—</span>') + '</div>' +
+          '<button type="button" class="del" data-act="remove" data-id="' + x.id + '" aria-label="删除 ' + who + '">' + TRASH + '</button></div>';
+      });
+      return h + '</div>';
+    }).join('');
+
+    // 重绘前记住焦点，重绘后恢复
+    var fe = document.activeElement, fsel = null;
+    if (fe && fe.dataset) {
+      if (fe.dataset.amount) fsel = '[data-amount="' + fe.dataset.amount + '"]';
+      else if (fe.dataset.price) fsel = '[data-price="' + fe.dataset.price + '"]';
+      else if (fe.dataset.act && fe.dataset.id) fsel = '[data-act="' + fe.dataset.act + '"][data-id="' + fe.dataset.id + '"]';
+      else if (fe.dataset.act === 'toggle') fsel = '[data-act="toggle"][data-g="' + fe.dataset.g + '"]';
+    }
+    document.getElementById('groups').innerHTML = html;
+    if (fsel) { var el = document.querySelector(fsel); if (el) el.focus(); }
+
+    var pk = tot.p * 4, ck = tot.c * 4, fk = tot.f * 9, sum = pk + ck + fk;
+    var pp = sum > 0 ? Math.round(pk / sum * 100) : 0;
+    var pf = sum > 0 ? Math.round(fk / sum * 100) : 0;
+    var pc = sum > 0 ? 100 - pp - pf : 0;
+    var V = {
+      kcal: Math.round(tot.kcal), p: r1(tot.p), c: r1(tot.c), f: r1(tot.f), fb: r1(tot.fb),
+      costC: money(tot.cost), count: count, meals: S.target.meals,
+      per10p: tot.p > 0 ? money(tot.cost / tot.p * 10) : CURRENCY + ' —'
+    };
+    document.querySelectorAll('[data-v]').forEach(function (el) { el.textContent = V[el.dataset.v]; });
+
+    // 本餐目标：蛋白质、纤维是「至少」，碳水、脂肪、热量是「上限」
+    var G = mealGoal(S.target);
+    var kLeft = G.kcal - tot.kcal;
+    document.getElementById('kcalGoal').innerHTML = G.kcal > 0
+      ? '本餐目标 <b>' + Math.round(G.kcal) + '</b> kcal · ' + (kLeft >= 0 ? '还可吃 <b>' + Math.round(kLeft) + '</b> kcal' : '<b style="color:#A3241B">超出 ' + Math.round(-kLeft) + ' kcal</b>')
+      : '';
+    var share = { p: pp, c: pc, f: pf };
+    document.getElementById('macros').innerHTML = [
+      { k: 'p', name: '蛋白质 Protein', min: true },
+      { k: 'c', name: '碳水 Carbs' },
+      { k: 'f', name: '脂肪 Fat' },
+      { k: 'fb', name: '膳食纤维 Fiber', min: true }
+    ].map(function (m) {
+      var v = tot[m.k], g = G[m.k], d = g - v, status;
+      if (!(g > 0)) status = '<span>未设目标</span>';
+      else if (m.min) status = d > 0.05 ? '<span>还差 <b>' + r1(d) + ' g</b></span>' : '<span class="ok"><b>已达标</b>' + (d < -0.05 ? ' +' + r1(-d) + ' g' : '') + '</span>';
+      else status = d >= 0 ? '<span>还可吃 <b>' + r1(d) + ' g</b></span>' : '<span class="over"><b>超出 ' + r1(-d) + ' g</b></span>';
+      return '<div class="macro' + (m.k === 'fb' ? ' fiber' : '') + '"><div class="hd"><span class="nm"><i style="background:var(--' + m.k + ')"></i>' + m.name + '</span>' +
+        '<span class="vl"><b>' + r1(v) + '</b> / ' + (g > 0 ? r1(g) : '—') + ' g</span></div>' +
+        '<div class="track"><div style="width:' + (g > 0 ? Math.min(100, v / g * 100) : 0) + '%;background:var(--' + m.k + ')"></div></div>' +
+        '<div class="ft">' + status + (m.k in share ? '<span>供能 ' + share[m.k] + '%</span>' : '') + '</div></div>';
+    }).join('');
+  }
+
+  // ---------- 自定义食材弹窗 ----------
+  var modal = document.getElementById('foodModal'), form = document.getElementById('foodForm');
+  var M = { group: '', editId: null, per: '100g' };
+
+  function setPer(per) {
+    M.per = per;
+    modal.querySelectorAll('#mPer button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.per === per); });
+    document.getElementById('mPerText').textContent = PER[per].label;
+  }
+  function showErr(msg) { var el = document.getElementById('mErr'); el.textContent = msg || ''; el.hidden = !msg; }
+
+  function openModal(group, food) {
+    M.group = food ? food.g : group;
+    M.editId = food ? food.id : null;
+    form.reset();
+    form.querySelectorAll('.bad').forEach(function (el) { el.classList.remove('bad'); });
+    showErr('');
+    ['name', 'note', 'en', 'kcal', 'p', 'c', 'f', 'fb'].forEach(function (k) { form.elements[k].value = food && food[k] != null ? food[k] : ''; });
+    form.elements.price.value = food ? priceOf(food) : '';
+    setPer(food ? food.per : '100g');
+    document.getElementById('mTitle').textContent = (food ? '编辑食材' : '新食材') + ' · 归入「' + M.group + '」';
+    document.getElementById('mSubmit').textContent = food ? '保存' : '保存并加入列表';
+    document.getElementById('mDelete').hidden = !(food && food.custom);
+    document.getElementById('mRestore').hidden = !(food && food.edited);
+    modal.showModal();
+    form.elements.name.focus();
+  }
+
+  function numField(k) { var v = form.elements[k].value.trim(); return v === '' ? 0 : parseFloat(v); }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var el = form.elements, bad = [];
+    form.querySelectorAll('.bad').forEach(function (x) { x.classList.remove('bad'); });
+    if (!el.name.value.trim()) bad.push('name');
+    if (el.kcal.value.trim() === '' || !(parseFloat(el.kcal.value) >= 0)) bad.push('kcal');
+    ['p', 'c', 'f', 'fb', 'price'].forEach(function (k) { if (el[k].value.trim() !== '' && !(parseFloat(el[k].value) >= 0)) bad.push(k); });
+    if (bad.length) {
+      bad.forEach(function (k) { el[k].classList.add('bad'); });
+      el[bad[0]].focus();
+      showErr(bad.indexOf('name') >= 0 || bad.indexOf('kcal') >= 0 ? '请填写名称和热量。' : '数值不能为负数。');
+      return;
+    }
+    var u = PER[M.per];
+    var fields = {
+      name: el.name.value.trim(), note: el.note.value.trim(), en: el.en.value.trim(),
+      per: M.per, unit: u.unit, step: u.step, def: u.def,
+      kcal: numField('kcal'), p: numField('p'), c: numField('c'), f: numField('f'), fb: numField('fb'), price: numField('price')
+    };
+    var food = Object.assign({ id: M.editId || 'u' + Date.now().toString(36), custom: true, g: M.group }, fields);
+    if (M.editId) {
+      var old = BY_ID[M.editId];
+      if (old.custom) S.custom = S.custom.map(function (x) { return x.id === M.editId ? food : x; });
+      else S.edits[M.editId] = fields;   // 内置食材：只记录改动，可恢复默认
+      delete S.prices[M.editId];
+      if (old.unit !== food.unit) {   // 换了计量方式，分量重置为默认值
+        S.rows = S.rows.map(function (r) { return r.id === food.id ? { id: food.id, amount: String(food.def) } : r; });
+      }
+    } else {
+      S.custom.push(food);
+      S.rows.push({ id: food.id, amount: String(food.def) });
+    }
+    indexFoods(); save(); modal.close(); render();
+  });
+
+  modal.querySelector('#mPer').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-per]'); if (b) setPer(b.dataset.per);
+  });
+  document.getElementById('mCancel').addEventListener('click', function () { modal.close(); });
+  document.getElementById('mRestore').addEventListener('click', function () {
+    var id = M.editId, before = BY_ID[id];
+    delete S.edits[id];
+    delete S.prices[id];
+    indexFoods();
+    if (before.unit !== BY_ID[id].unit) S.rows = S.rows.map(function (r) { return r.id === id ? { id: id, amount: String(BY_ID[id].def) } : r; });
+    save(); modal.close(); render();
+  });
+  document.getElementById('mDelete').addEventListener('click', function () {
+    var id = M.editId;
+    S.custom = S.custom.filter(function (x) { return x.id !== id; });
+    S.rows = S.rows.filter(function (r) { return r.id !== id; });
+    delete S.prices[id];
+    indexFoods(); save(); modal.close(); render();
+  });
+  modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });   // 点遮罩关闭
+  form.addEventListener('input', function (e) { if (e.target.classList.contains('bad')) e.target.classList.remove('bad'); });
+
+  // ---------- 目标弹窗 ----------
+  var GKEYS = ['kcal', 'p', 'c', 'f', 'fb'];
+  var gModal = document.getElementById('goalModal'), gForm = document.getElementById('goalForm'), gMeals = 2;
+  function mealGoal(t) {
+    var n = num(t.meals) || 1, o = {};
+    GKEYS.forEach(function (k) { o[k] = num(t[k]) / n; });
+    return o;
+  }
+  function draftTarget() {
+    var t = { meals: gMeals };
+    GKEYS.forEach(function (k) { t[k] = num(gForm.elements[k].value); });
+    return t;
+  }
+  function updateGoalPreview() {
+    var g = mealGoal(draftTarget());
+    gMeals && gModal.querySelectorAll('#gMeals button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === gMeals); });
+    document.getElementById('gPreview').innerHTML = '<b>每餐目标：</b>' + Math.round(g.kcal) + ' kcal · 蛋白质 ' + r1(g.p) + 'g · 碳水 ' + r1(g.c) + 'g · 脂肪 ' + r1(g.f) + 'g · 纤维 ' + r1(g.fb) + 'g';
+  }
+  function openGoal() {
+    GKEYS.forEach(function (k) { gForm.elements[k].value = S.target[k]; });
+    gMeals = num(S.target.meals) || 2;
+    updateGoalPreview();
+    gModal.showModal();
+    gForm.elements.kcal.focus();
+  }
+  gForm.addEventListener('input', updateGoalPreview);
+  gModal.querySelector('#gMeals').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-n]'); if (b) { gMeals = +b.dataset.n; updateGoalPreview(); }
+  });
+  gForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    S.target = draftTarget();
+    save(); gModal.close(); render();
+  });
+  document.getElementById('gCancel').addEventListener('click', function () { gModal.close(); });
+  document.getElementById('gClose').addEventListener('click', function () { gModal.close(); });
+  gModal.addEventListener('click', function (e) { if (e.target === gModal) gModal.close(); });
+
+  function setAmount(id, v) {
+    S.rows = S.rows.map(function (r) { return r.id === id ? { id: id, amount: v } : r; });
+    save(); render();
+  }
+  function amountOf(id) { for (var i = 0; i < S.rows.length; i++) if (S.rows[i].id === id) return num(S.rows[i].amount); return 0; }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var id = b.dataset.id, x = BY_ID[id];
+    switch (b.dataset.act) {
+      case 'toggle': S.open[b.dataset.g] = !S.open[b.dataset.g]; render(); break;
+      case 'add':
+        if (!S.rows.some(function (r) { return r.id === id; })) S.rows.push({ id: id, amount: String(x.def) });
+        save(); render(); break;
+      case 'remove': S.rows = S.rows.filter(function (r) { return r.id !== id; }); save(); render(); break;
+      case 'inc': setAmount(id, String(Math.round((amountOf(id) + x.step) * 10) / 10)); break;
+      case 'dec':
+        var n = Math.max(0, Math.round((amountOf(id) - x.step) * 10) / 10);
+        setAmount(id, n === 0 ? '' : String(n)); break;
+      case 'reset': S.rows = []; S.open = {}; save(); render(); break;
+      case 'newFood': openModal(b.dataset.g); break;
+      case 'editFood': openModal(null, x); break;
+      case 'goal': openGoal(); break;
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (modal.contains(e.target) || gModal.contains(e.target)) return;
+    var d = e.target.dataset || {};
+    if (d.amount) setAmount(d.amount, e.target.value);
+    else if (d.price) { S.prices[d.price] = e.target.value; save(); render(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

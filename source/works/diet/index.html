@@ -21,7 +21,7 @@
   button, input { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .page { min-height: 100vh; box-sizing: border-box; color: var(--ink); font-family: 'Inter Tight', 'Noto Sans SC', system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 56px 24px 72px; }
+  .page { min-height: 100vh; box-sizing: border-box; color: var(--ink); font-family: 'Inter Tight', 'Noto Sans SC', system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 40px 24px 72px; }
   .inner { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
   .label { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted2); }
   .unit-s { font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -41,14 +41,14 @@
 
   /* table */
   .box { background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) 200px minmax(0, 1.15fr) 44px; gap: 16px; align-items: center; padding: 14px 28px; }
-  .thead { padding: 12px 28px; border-bottom: 1px solid var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted2); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 140px 184px 44px; gap: 16px; align-items: center; padding: 14px 38px; }
+  .thead { padding: 12px 38px; border-bottom: 1px solid var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted2); }
   .group { border-bottom: 1px solid var(--line); }
-  .group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 28px 10px; }
+  .group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 22px 10px; }
   .group-head .t { font-size: 18px; font-weight: 900; margin-right: 10px; }
   .group-head .n { font-size: 12px; font-weight: 600; color: var(--muted); }
   .btn-ghost { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFC9BC; background: #FAF8F3; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .picker { margin: 0 28px 14px; padding: 16px; border-radius: 6px; background: #F6F3EC; display: flex; flex-direction: column; gap: 12px; font-size: 12px; font-weight: 600; color: var(--muted2); }
+  .picker { margin: 0 22px 14px; padding: 16px; border-radius: 6px; background: #F6F3EC; display: flex; flex-direction: column; gap: 12px; font-size: 12px; font-weight: 600; color: var(--muted2); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid #D6D0C3; background: #FDFCF9; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
   .chip:hover { border-color: var(--ink); background: #fff; }
@@ -58,33 +58,35 @@
   .chip .plus { font-size: 16px; font-weight: 700; color: var(--accent); }
   .chip b { font-weight: 700; }
   .chip .m { color: var(--muted); font-weight: 400; }
-  .empty { padding: 0 28px 20px; font-size: 13px; color: #8A8478; }
-  .row { border-top: 1px solid #ECE8DF; }
-  .row.on { box-shadow: inset 3px 0 0 var(--accent); }
-  .name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .name b { font-size: 16px; font-weight: 700; }
-  .name > span:not(.title), .note { font-size: 12px; color: var(--muted); }
+  .empty { padding: 0 22px 20px; font-size: 13px; color: #8A8478; }
+  .row { margin: 0 22px 8px; padding: 16px; border-radius: 10px; background: #F2EDE4; }
+  .row:last-child { margin-bottom: 20px; }
+  .row .pen:hover { background: #E3DDCF; }
+  .row .info .big { font-size: 15px; }
+  .name { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; margin-bottom: 4px; min-width: 0; }
+  .name b { font-size: 17px; font-weight: 900; }
+  .name .desc { font-size: 13px; color: var(--muted); }
+  .note { font-size: 12px; color: var(--muted); }
   .info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .info .top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; }
   .info .en { font-size: 12px; color: var(--muted2); }
-  .macros { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #3A3732; }
+  .macros { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #3A3732; }
   .macros span { display: flex; align-items: center; gap: 5px; }
   .macros i { width: 8px; height: 8px; border-radius: 2px; }
-  .price { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  .field { width: 64px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); background: #FAF8F3; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; text-align: right; }
-  .field:hover { border-color: #8E887C; }
-  .qty { display: flex; align-items: center; gap: 8px; }
-  .stepper { display: flex; align-items: center; height: 44px; border-radius: 10px; border: 1px solid #CFC9BC; background: #fff; overflow: hidden; }
-  .step { width: 44px; height: 44px; flex: none; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
-  .stepper input { width: 64px; height: 44px; box-sizing: border-box; padding: 0 4px; border: 0; border-left: 1px solid #E4DFD4; border-right: 1px solid #E4DFD4; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; text-align: center; }
-  .qty .u { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .price { font-size: 12px; color: var(--muted); }
+  .price b { font-weight: 700; color: #3A3732; }
+  .qty { display: flex; align-items: center; gap: 6px; }
+  .stepper { display: flex; align-items: center; height: 32px; border-radius: 8px; border: 1px solid #CFC9BC; background: #fff; overflow: hidden; }
+  .step { width: 32px; height: 32px; flex: none; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+  .stepper input { width: 48px; height: 32px; box-sizing: border-box; padding: 0 2px; border: 0; border-left: 1px solid #E4DFD4; border-right: 1px solid #E4DFD4; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; text-align: center; }
+  .qty .u { font-size: 12px; font-weight: 600; color: var(--muted); }
   .sub { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .sub .pcf { font-size: 12px; color: var(--muted2); }
   .sub .cost { font-size: 13px; font-weight: 700; }
   .sub .dash { font-size: 16px; color: #A39D90; }
   .del { width: 44px; height: 44px; border-radius: 999px; border: 0; background: transparent; color: #8A8478; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .del:hover { background: #FBEAE8; color: #A3241B; }
-  .total { padding: 22px 28px 24px; border-top: 5px solid var(--ink); background: #FAF8F3; }
+  .total { padding: 22px 38px 24px; border-top: 5px solid var(--ink); background: #FAF8F3; }
   .total .t { font-size: 20px; font-weight: 900; }
   .total .k { font-size: 28px; font-weight: 800; }
   .total .cost { font-size: 15px; font-weight: 800; }
@@ -144,8 +146,7 @@
   .pen:hover { background: #EDE9DF; color: var(--ink); }
   .pen:focus-visible, .row:hover .pen, .chip.wrap:hover .pen, .chip.wrap:focus-within .pen { opacity: 1; }
   @media (hover: none) { .pen { opacity: 1; } }
-  .name .title { display: flex; align-items: center; gap: 6px; }
-  .name .title .pen { margin: -6px 0; }
+  .name .pen { margin: -6px 0; }
 
   dialog.modal { width: min(820px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-sizing: border-box; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; box-shadow: 0 20px 60px rgba(22, 24, 22, .25); }
   dialog.modal::backdrop { background: rgba(22, 24, 22, .45); }
@@ -155,7 +156,24 @@
   .m-head span { font-size: 12px; color: var(--muted); }
   .m-row { display: grid; gap: 14px; }
   .m-row.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .m-row.c6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .m-row.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* 食材弹窗：左边输入，右边每 100 kcal 的衍生指标 */
+  dialog#foodModal { width: min(960px, calc(100vw - 32px)); }
+  .m-cols { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 24px; align-items: start; }
+  .m-in { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .derived { box-sizing: border-box; padding: 20px 18px; border-radius: 8px; background: #F6F3EC; }
+  .derived h3 { margin: 2px 0 8px; font-size: 15px; font-weight: 800; }
+  .d-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .d-row .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .d-row .nm { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+  .d-row .nm i { width: 8px; height: 8px; border-radius: 2px; }
+  .d-row .vl { font-size: 13px; color: var(--muted); }
+  .d-row .vl b { font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .d-row .ft { font-size: 12px; color: var(--muted); }
+  .d-row .ft.good { color: var(--accent); }
+  .d-row .ft.bad { color: #A3241B; }
+  .derived .note { margin: 14px 0 0; font-size: 11px; line-height: 1.6; }
+  @media (max-width: 860px) { .m-cols { grid-template-columns: minmax(0, 1fr); } }
   .f { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .f > span { font-size: 13px; font-weight: 700; color: var(--muted2); white-space: nowrap; }
   .f input { height: 44px; box-sizing: border-box; width: 100%; padding: 0 12px; border-radius: 6px; border: 1px solid #CFC9BC; background: #fff; color: var(--ink); font: inherit; font-size: 15px; }
@@ -178,7 +196,7 @@
   @media (max-width: 640px) {
     .modal form { padding: 22px 20px 24px; }
     .m-row.c3 { grid-template-columns: 1fr; }
-    .m-row.c6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .m-row.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #goalForm .m-row.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
@@ -187,6 +205,7 @@
 </style>
 </head>
 <body>
+<script src="/works/common/site-nav.js"></script>
 <div class="page"><div class="inner">
 
 <header>
@@ -204,11 +223,10 @@
 <div class="main">
 <section class="box">
   <div style="overflow-x:auto"><div style="min-width:760px">
-    <div class="grid thead"><div>食物</div><div>热量密度 · 成分 · 单价</div><div>分量</div><div>小计</div><div></div></div>
+    <div class="grid thead"><div>食物 · 热量密度 · 成分 · 单价</div><div>分量</div><div>小计</div><div></div></div>
     <div id="groups"></div>
     <div class="grid total">
-      <div class="t">合计</div>
-      <div class="note" style="font-size:13px;color:var(--muted2)">已选 <span data-v="count"></span> 种食物</div>
+      <div class="name" style="margin:0"><span class="t">合计</span><span class="note" style="font-size:13px;color:var(--muted2)">已选 <span data-v="count"></span> 种食物</span></div>
       <div></div>
       <div class="sub">
         <span class="kv"><span class="k" data-v="kcal"></span><span class="unit-s" style="font-size:13px">kcal</span></span>
@@ -219,7 +237,7 @@
     </div>
   </div></div>
 </section>
-<p class="fine">数据为常见参考值（参考 USDA FoodData Central 等），肉类、土豆、红薯为生重，米饭为熟重；鸡蛋按 1 个大号蛋（约 50g 可食部）计。不同品种、部位和烹饪用油会有出入，炒菜用油需另计（约 9 kcal/g）。单价为新加坡超市的粗略参考价，可直接改成你实际买到的价格；单价的计量单位与热量密度相同。食材和单价的改动会保存在本浏览器里。</p>
+<p class="fine">数据为常见参考值（参考 USDA FoodData Central 等），肉类（标注熟重的除外）、土豆、红薯为生重，米饭为熟重；鸡蛋按 1 个大号蛋（约 50g 可食部）计。不同品种、部位和烹饪用油会有出入，炒菜用油需另计（约 9 kcal/g）。单价为新加坡超市的粗略参考价，可点食物名旁的铅笔改成你实际买到的价格；单价的计量单位与热量密度相同。食材和单价的改动会保存在本浏览器里。</p>
 </div>
 
 <aside class="side">
@@ -254,6 +272,7 @@
 <dialog class="modal" id="foodModal" aria-labelledby="mTitle">
   <form method="dialog" id="foodForm" novalidate>
     <div class="m-head"><h2 id="mTitle"></h2><span>* 为必填</span></div>
+    <div class="m-cols"><div class="m-in">
     <div class="m-row c3">
       <label class="f"><span>名称 *</span><input name="name" maxlength="20" placeholder="例如：鸭胸肉" autocomplete="off"></label>
       <label class="f"><span>备注</span><input name="note" maxlength="30" placeholder="例如：去皮、熟重" autocomplete="off"></label>
@@ -265,9 +284,11 @@
         <button type="button" data-per="100g" aria-pressed="true">每 100g</button>
         <button type="button" data-per="个" aria-pressed="false">每个</button>
         <button type="button" data-per="100ml" aria-pressed="false">每 100ml</button>
+        <button type="button" data-per="包" aria-pressed="false">每包</button>
+        <button type="button" data-per="瓶" aria-pressed="false">每瓶</button>
       </div>
     </div>
-    <div class="m-row c6">
+    <div class="m-row c4">
       <label class="f"><span>热量 kcal *</span><input name="kcal" type="number" inputmode="decimal" min="0" step="any"></label>
       <label class="f"><span>蛋白质 g</span><input name="p" type="number" inputmode="decimal" min="0" step="any"></label>
       <label class="f"><span>碳水 g</span><input name="c" type="number" inputmode="decimal" min="0" step="any"></label>
@@ -277,6 +298,14 @@
     </div>
     <p class="m-hint">以上数值都按「<span id="mPerText">每 100g</span>」填写。</p>
     <p class="m-err" id="mErr" hidden></p>
+    </div>
+    <section class="derived" aria-labelledby="dTitle">
+      <span class="label">衍生指标</span>
+      <h3 id="dTitle">每 100 kcal 含</h3>
+      <div id="derived"></div>
+      <p class="note">「目标」= 你的每日目标克数 ÷ 每日热量 × 100，即整天吃下来平均每 100 kcal 应有的含量。</p>
+    </section>
+    </div>
     <div class="m-foot">
       <button type="button" class="btn-danger" id="mDelete" hidden>删除这个食材</button>
       <button type="button" class="btn-danger" id="mRestore" hidden>恢复默认数据</button>
@@ -323,7 +352,9 @@
   var PER = {   // 计量方式 → 分量单位、步长、默认分量
     '100g':  { unit: 'g',  step: 50, def: 100, label: '每 100g' },
     '个':    { unit: '个', step: 1,  def: 1,   label: '每个' },
-    '100ml': { unit: 'ml', step: 50, def: 100, label: '每 100ml' }
+    '100ml': { unit: 'ml', step: 50, def: 100, label: '每 100ml' },
+    '包':    { unit: '包', step: 1,  def: 1,   label: '每包' },
+    '瓶':    { unit: '瓶', step: 1,  def: 1,   label: '每瓶' }
   };
 
   var S = load();
@@ -386,11 +417,10 @@
         var t = { kcal: x.kcal * k, p: x.p * k, c: x.c * k, f: x.f * k, fb: num(x.fb) * k };
         if (active) { count++; tot.kcal += t.kcal; tot.p += t.p; tot.c += t.c; tot.f += t.f; tot.fb += t.fb; tot.cost += cost; }
         var who = esc(x.name + ' ' + x.note);
-        h += '<div class="grid row' + (active ? ' on' : '') + '">' +
-          '<div class="name"><span class="title"><b>' + esc(x.name) + '</b>' + penBtn(x) + '</span><span>' + esc(x.note) + '</span></div>' +
-          '<div class="info"><div class="top"><span class="kv"><span class="big">' + x.kcal + '</span><span class="unit-s">kcal / ' + esc(x.per) + '</span></span><span class="en">' + esc(x.en) + '</span></div>' +
+        h += '<div class="grid row">' +
+          '<div class="info"><div class="name"><b>' + esc(x.name) + '</b>' + (x.note ? '<span class="desc">' + esc(x.note) + '</span>' : '') + penBtn(x) + '</div><div class="top"><span class="kv"><span class="big">' + x.kcal + '</span><span class="unit-s">kcal / ' + esc(x.per) + '</span></span><span class="en">' + esc(x.en) + '</span></div>' +
             '<div class="macros"><span><i style="background:var(--p)"></i>Protein <b>' + r1(x.p) + 'g</b></span><span><i style="background:var(--c)"></i>Carbs <b>' + r1(x.c) + 'g</b></span><span><i style="background:var(--f)"></i>Fat <b>' + r1(x.f) + 'g</b></span><span><i style="background:var(--fb)"></i>Fiber <b>' + r1(num(x.fb)) + 'g</b></span></div>' +
-            '<label class="price"><span>单价 ' + CURRENCY + '</span><input class="field" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(price) + '" data-price="' + x.id + '" aria-label="' + who + ' 单价（' + CURRENCY + ' / ' + esc(x.per) + '）"><span>/ ' + esc(x.per) + '</span></label></div>' +
+            '<div class="price">单价 <b>' + money(num(price)) + '</b> / ' + esc(x.per) + '</div></div>' +
           '<div class="qty"><div class="stepper">' +
             '<button type="button" class="step" data-act="dec" data-id="' + x.id + '" aria-label="减少 ' + who + '">−</button>' +
             '<input type="number" inputmode="decimal" min="0" step="' + x.step + '" value="' + esc(raw) + '" data-amount="' + x.id + '" aria-label="' + who + ' 分量（' + esc(x.unit) + '）">' +
@@ -408,7 +438,6 @@
     var fe = document.activeElement, fsel = null;
     if (fe && fe.dataset) {
       if (fe.dataset.amount) fsel = '[data-amount="' + fe.dataset.amount + '"]';
-      else if (fe.dataset.price) fsel = '[data-price="' + fe.dataset.price + '"]';
       else if (fe.dataset.act && fe.dataset.id) fsel = '[data-act="' + fe.dataset.act + '"][data-id="' + fe.dataset.id + '"]';
       else if (fe.dataset.act === 'toggle') fsel = '[data-act="toggle"][data-g="' + fe.dataset.g + '"]';
     }
@@ -459,6 +488,27 @@
     modal.querySelectorAll('#mPer button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.per === per); });
     document.getElementById('mPerText').textContent = PER[per].label;
   }
+  // 衍生指标：由左侧输入换算每 100 kcal 的含量，只展示、不保存
+  function renderDerived() {
+    var kcal = num(form.elements.kcal.value), T = S.target, tk = num(T.kcal);
+    document.getElementById('derived').innerHTML = [
+      { k: 'p', name: '蛋白质', min: true },
+      { k: 'c', name: '碳水' },
+      { k: 'f', name: '脂肪' },
+      { k: 'fb', name: '膳食纤维', min: true }
+    ].map(function (m) {
+      var v = kcal > 0 ? r1(num(form.elements[m.k].value) / kcal * 100) : null;
+      var g = tk > 0 && num(T[m.k]) > 0 ? r1(num(T[m.k]) / tk * 100) : null;
+      var text = g == null ? '未设目标' : '目标 ' + g + ' g', cls = '';
+      if (v != null && g != null) {   // 按显示的一位小数比较；蛋白质、纤维越高越好，碳水、脂肪越低越好
+        var d = v - g;
+        text += d === 0 ? ' · 与目标持平' : d > 0 ? ' · 高于目标' : ' · 低于目标';
+        cls = d === 0 || (d > 0) === !!m.min ? ' good' : ' bad';
+      }
+      return '<div class="d-row"><div class="hd"><span class="nm"><i style="background:var(--' + m.k + ')"></i>' + m.name + '</span>' +
+        '<span class="vl"><b>' + (v == null ? '—' : v) + '</b> g</span></div><div class="ft' + cls + '">' + text + '</div></div>';
+    }).join('');
+  }
   function showErr(msg) { var el = document.getElementById('mErr'); el.textContent = msg || ''; el.hidden = !msg; }
 
   function openModal(group, food) {
@@ -470,6 +520,7 @@
     ['name', 'note', 'en', 'kcal', 'p', 'c', 'f', 'fb'].forEach(function (k) { form.elements[k].value = food && food[k] != null ? food[k] : ''; });
     form.elements.price.value = food ? priceOf(food) : '';
     setPer(food ? food.per : '100g');
+    renderDerived();
     document.getElementById('mTitle').textContent = (food ? '编辑食材' : '新食材') + ' · 归入「' + M.group + '」';
     document.getElementById('mSubmit').textContent = food ? '保存' : '保存并加入列表';
     document.getElementById('mDelete').hidden = !(food && food.custom);
@@ -535,7 +586,7 @@
     indexFoods(); save(); modal.close(); render();
   });
   modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });   // 点遮罩关闭
-  form.addEventListener('input', function (e) { if (e.target.classList.contains('bad')) e.target.classList.remove('bad'); });
+  form.addEventListener('input', function (e) { e.target.classList.remove('bad'); renderDerived(); });
 
   // ---------- 目标弹窗 ----------
   var GKEYS = ['kcal', 'p', 'c', 'f', 'fb'];
@@ -606,7 +657,6 @@
     if (modal.contains(e.target) || gModal.contains(e.target)) return;
     var d = e.target.dataset || {};
     if (d.amount) setAmount(d.amount, e.target.value);
-    else if (d.price) { S.prices[d.price] = e.target.value; save(); render(); }
   });
 
   render();
